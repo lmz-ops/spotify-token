@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Spotify Token</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(135deg, #1DB954, #191414);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background: rgba(0,0,0,0.8);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 600px;
+            text-align: center;
+        }
+        .token {
+            background: rgba(29,185,84,0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            word-break: break-all;
+            font-family: monospace;
+            color: #1DB954;
+        }
+        button {
+            background: #1DB954;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        button:hover {
+            background: #1ed760;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 Spotify Token</h1>
+        <div id="content">
+            <p>Clique sur le bouton pour te connecter</p>
+            <button onclick="login()">🔐 Se connecter à Spotify</button>
+        </div>
+        <div id="result" style="display:none;">
+            <h2>✅ Token récupéré !</h2>
+            <div class="token" id="token"></div>
+            <button onclick="copy()">📋 Copier</button>
+            <p style="margin-top: 20px; font-size: 14px; opacity: 0.8;">
+                Colle ce token dans ton widget Spotify
+            </p>
+        </div>
+    </div>
+    <script>
+        const clientId = '6227a582c8ae4044b881a2789d358c4c';
+        const redirectUri = window.location.href.split('?')[0].split('#')[0];
+        const scopes = 'user-read-currently-playing user-read-playback-state';
+        
+        function login() {
+            const url = `https://accounts.spotify.com/authorize?client_id=${clientId}&response_type=token&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(scopes)}&show_dialog=true`;
+            window.location.href = url;
+        }
+        
+        function copy() {
+            const token = document.getElementById('token').textContent;
+            navigator.clipboard.writeText(token);
+            alert('✅ Token copié !');
+        }
+        
+        // Récupérer le token de l'URL
+        window.onload = function() {
+            const hash = window.location.hash.substring(1);
+            const params = new URLSearchParams(hash);
+            const token = params.get('access_token');
+            
+            if (token) {
+                document.getElementById('content').style.display = 'none';
+                document.getElementById('result').style.display = 'block';
+                document.getElementById('token').textContent = token;
+            }
+        };
+    </script>
+</body>
+</html>
